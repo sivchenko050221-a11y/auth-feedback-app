@@ -1,0 +1,32 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "password": "123456",
+      "name": "Admin",
+      "email": "admin@example.com",
+      "avatar": null,
+      "registeredAt": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "Елизавета",
+      "username": "Shef_Li",
+      "password": "181818",
+      "email": "shevchenkoliz@gmail.com",
+      "updatedAt": "2025-11-23T11:38:24.359Z",
+      "id": "1763897467336"
+    }
+  ],
+  "feedbacks": [
+    {
+      "id": 1763911155120,
+      "title": "rdbvubvhubvh",
+      "rating": "4",
+      "text": "bgfbfvgbgbfvdvfdc",
+      "author": "Елизавета",
+      "userId": "1763897467336",
+      "date": "23.11.2025"
+    }
+  ]
+}
