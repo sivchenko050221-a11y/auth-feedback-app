@@ -13,8 +13,9 @@ export const fetchFeedbacks = createAsyncThunk(
   }
 );
 
-export const addNewFeedback = createAsyncThunk(
-  'feedback/addNewFeedback',
+// Добавляем sendFeedback (это то, что вы пытаетесь использовать)
+export const sendFeedback = createAsyncThunk(
+  'feedback/sendFeedback',
   async (feedbackData, { rejectWithValue }) => {
     try {
       return await feedbackService.addFeedback(feedbackData);
@@ -24,12 +25,12 @@ export const addNewFeedback = createAsyncThunk(
   }
 );
 
-export const deleteExistingFeedback = createAsyncThunk(
-  'feedback/deleteExistingFeedback',
+// DELETE - удалить отзыв
+export const deleteFeedback = createAsyncThunk(
+  'feedback/deleteFeedback',
   async (feedbackId, { rejectWithValue }) => {
     try {
-      await feedbackService.deleteFeedback(feedbackId);
-      return feedbackId;
+      return await feedbackService.deleteFeedback(feedbackId);
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -46,26 +47,16 @@ const feedbackSlice = createSlice({
   name: 'feedback',
   initialState,
   reducers: {
-    // Синхронные экшены для обратной совместимости
-    addFeedback: (state, action) => {
-      state.feedbacks.push({
-        ...action.payload,
-        id: Date.now(),
-        date: new Date().toLocaleDateString(),
-      });
-    },
-    deleteFeedback: (state, action) => {
-      state.feedbacks = state.feedbacks.filter(fb => fb.id !== action.payload);
-    },
     clearError: (state) => {
       state.error = null;
     }
   },
   extraReducers: (builder) => {
     builder
-      // Получение отзывов
+      // Загрузка отзывов
       .addCase(fetchFeedbacks.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
       .addCase(fetchFeedbacks.fulfilled, (state, action) => {
         state.loading = false;
@@ -75,17 +66,27 @@ const feedbackSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      // Добавление отзыва
-      .addCase(addNewFeedback.fulfilled, (state, action) => {
+      // Отправка отзыва
+      .addCase(sendFeedback.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(sendFeedback.fulfilled, (state, action) => {
+        state.loading = false;
         state.feedbacks.push(action.payload);
       })
+      .addCase(sendFeedback.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       // Удаление отзыва
-      .addCase(deleteExistingFeedback.fulfilled, (state, action) => {
-        state.feedbacks = state.feedbacks.filter(fb => fb.id !== action.payload);
+      .addCase(deleteFeedback.fulfilled, (state, action) => {
+        state.feedbacks = state.feedbacks.filter(
+          feedback => feedback.id !== action.payload
+        );
       });
   }
 });
 
-// Экспортируем ВСЕ нужные функции
-export const { addFeedback, deleteFeedback, clearError } = feedbackSlice.actions;
+export const { clearError } = feedbackSlice.actions;
 export default feedbackSlice.reducer;

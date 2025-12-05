@@ -1,85 +1,113 @@
 import React, { useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { deleteExistingFeedback, fetchFeedbacks } from '../../store/feedbackSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  Rating,
+  IconButton,
+  Avatar,
+  Chip,
+  CircularProgress,
+  Alert
+} from '@mui/material';
+import { Delete as DeleteIcon } from '@mui/icons-material';
+import { fetchFeedbacks, deleteFeedback } from '../../store/feedbackSlice';
 
 const FeedbackList = () => {
   const dispatch = useDispatch();
-  const { feedbacks, loading } = useSelector(state => state.feedback);
-  const user = useSelector(state => state.auth.user);
-  const users = useSelector(state => state.auth.users);
+  const { feedbacks, loading, error } = useSelector(state => state.feedback);
+  const { user } = useSelector(state => state.auth);
 
-  // GET запрос при загрузке компонента
   useEffect(() => {
     dispatch(fetchFeedbacks());
   }, [dispatch]);
 
-  // DELETE запрос
-  const handleDelete = async (feedbackId) => {
-    console.log('Trying to delete feedback ID:', feedbackId);
-    console.log('Current user ID:', user?.id, 'Type:', typeof user?.id);
-    console.log('Feedback user ID:', feedbacks.find(f=>f.id === feedbackId)?.userId,
-  'Type:', typeof feedbacks.find(f=>f.id === feedbackId)?.userId);
-
-    if (window.confirm('Удалить отзыв?')) {
+  const handleDeleteFeedback = async (feedbackId) => {
+    if (window.confirm('Вы уверены, что хотите удалить этот отзыв?')) {
       try {
-        await dispatch(deleteExistingFeedback(feedbackId)).unwrap();
-        alert('Отзыв удален!');
+        await dispatch(deleteFeedback(feedbackId)).unwrap();
       } catch (error) {
-        console.error('Delete error details:', error);
-        alert('Ошибка при удалении отзыва: ' + error);
+        console.error('Ошибка при удалении отзыва:', error);
       }
     }
   };
 
-  const getAuthorName = (authorId) => {
-    const author = users.find(u => u.id === authorId);
-    return author?.name || 'Неизвестный';
-  };
-
   if (loading) {
-    return <div className="loading">Загрузка отзывов...</div>;
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight={200}>
+        <CircularProgress className="loading-spinner" />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert className="alert-error">
+        {error}
+      </Alert>
+    );
+  }
+
+  if (feedbacks.length === 0) {
+    return (
+      <Typography variant="h6" color="textSecondary" align="center" sx={{ py: 4 }}>
+        Пока нет отзывов
+      </Typography>
+    );
   }
 
   return (
-    <div className="feedback-list">
-      <h3>Отзывы пользователей</h3>
-      {feedbacks.length === 0 ? (
-        <p>Пока нет отзывов</p>
-      ) : (
-        <div className="feedbacks">
-          {feedbacks.map(feedback => (
-            <div key={feedback.id} className="feedback-item">
-              <div className="feedback-header">
-                <div className="author-info">
-                  <div className="author-avatar">
-                    <div className="avatar-placeholder-small">
-                      {getAuthorName(feedback.userId)?.charAt(0).toUpperCase()}
-                    </div>
-                  </div>
-                  <div>
-                    <strong>{feedback.title}</strong>
-                    <div className="author-name">{getAuthorName(feedback.userId)}</div>
-                  </div>
-                </div>
-                <span className="rating">{'★'.repeat(feedback.rating)}</span>
-              </div>
-              <p>{feedback.text}</p>
-              <div className="feedback-footer">
-                <span>Дата: {feedback.date}</span>
-                {user && user.id.toString() === feedback.userId.toString() && (
-                  <button 
-                    onClick={() => handleDelete(feedback.id)}
-                    className="delete-btn"
-                  >
-                    Удалить
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <Box>
+      <Typography className="page-title">
+        Отзывы пользователей ({feedbacks.length})
+      </Typography>
+      
+      {feedbacks.map((feedback) => (
+        <Card key={feedback.id} className="feedback-card">
+          <CardContent>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+              <Box>
+                <Typography className="feedback-title">
+                  {feedback.title}
+                </Typography>
+                <Box className="feedback-author">
+                  <Avatar className="feedback-author-avatar">
+                    {feedback.author?.charAt(0)}
+                  </Avatar>
+                  <Typography variant="body2" fontWeight="medium">
+                    {feedback.author}
+                  </Typography>
+                </Box>
+              </Box>
+              <Rating className="rating-stars" value={feedback.rating} readOnly />
+            </Box>
+
+            <Typography className="feedback-text">
+              {feedback.text}
+            </Typography>
+
+            {/* ИСПРАВЛЕННАЯ СЕКЦИЯ С КНОПКОЙ УДАЛЕНИЯ */}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 2 }}>
+              <Chip className="feedback-date" label={`Дата: ${feedback.date}`} />
+              
+              {/* Упрощенное условие - показываем кнопку всем авторизованным пользователям */}
+              {user && (
+                <IconButton 
+                  color="error" 
+                  size="small"
+                  onClick={() => handleDeleteFeedback(feedback.id)}
+                  title="Удалить отзыв"
+                >
+                  <DeleteIcon />
+                </IconButton>
+              )}
+            </Box>
+          </CardContent>
+        </Card>
+      ))}
+    </Box>
   );
 };
 

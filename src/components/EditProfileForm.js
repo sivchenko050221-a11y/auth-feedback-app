@@ -1,135 +1,112 @@
-import React, { useCallback } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateUserProfile } from '../store/authSlice';
+import {
+  Paper,
+  Typography,
+  TextField,
+  Button,
+  Box,
+  Dialog
+} from '@mui/material';
 
 const EditProfileForm = ({ onClose }) => {
   const dispatch = useDispatch();
-  const user = useSelector(state => state.auth.user);
-  const { loading } = useSelector(state => state.auth);
-
-  // Добавьте watch в деструктуризацию
-  const { register, handleSubmit, formState: { errors }, watch } = useForm({
-    defaultValues: {
-      name: user?.name || '',
-      username: user?.username || '',
-      email: user?.email || '',
-      password: ''
-    }
+  const { user, loading } = useSelector(state => state.auth);
+  const [formData, setFormData] = useState({
+    name: user?.name || '',
+    username: user?.username || '',
+    email: user?.email || '',
+    password: ''
   });
-  
-  const password = watch('password');
 
-  const onSubmit = useCallback(async (data) => {
+  const handleChange = (e) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     try {
-      const userData = { ...data };
-      if (!userData.password) {
-        delete userData.password;
-        delete userData.confirmPassword;
-      }
-      
-      // Исправьте: передавайте userData, а не data
       await dispatch(updateUserProfile({
         userId: user.id,
-        userData: userData // ИЗМЕНИТЕ data на userData
+        userData: formData
       })).unwrap();
-      
-      alert('Профиль успешно обновлен!');
       onClose();
     } catch (error) {
-      alert('Ошибка при обновлении профиля: ' + error);
+      console.error('Ошибка обновления профиля:', error);
     }
-  }, [dispatch, user?.id, onClose]);
+  };
 
   return (
     <div className="modal-overlay">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h3>Редактировать профиль</h3>
-          <button onClick={onClose} className="close-btn">×</button>
-        </div>
-        
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="form-group">
-            <label>Имя:</label>
-            <input
-              {...register('name', { 
-                required: 'Имя обязательно',
-                minLength: { value: 2, message: 'Минимум 2 символа' }
-              })}
-            />
-            {errors.name && <span className="error">{errors.name.message}</span>}
-          </div>
+      <Paper className="modal-content">
+        <Typography className="modal-title">
+          Редактировать профиль
+        </Typography>
 
-          <div className="form-group">
-            <label>Логин:</label>
-            <input
-              {...register('username', { 
-                required: 'Логин обязателен',
-                minLength: { value: 3, message: 'Минимум 3 символа' }
-              })}
-            />
-            {errors.username && <span className="error">{errors.username.message}</span>}
-          </div>
+        <form onSubmit={handleSubmit}>
+          <TextField
+            className="form-input"
+            fullWidth
+            label="Имя"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+          />
 
-          <div className="form-group">
-            <label>Email:</label>
-            <input
-              type="email"
-              {...register('email', { 
-                required: 'Email обязателен',
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: 'Некорректный email адрес'
-                }
-              })}
-            />
-            {errors.email && <span className="error">{errors.email.message}</span>}
-          </div>
-          
-          <div className="form-group">
-            <label>Новый пароль (оставьте пустым, если не меняется):</label>
-            <input
-              type="password"
-              {...register('password', { 
-                minLength: { value: 6, message: 'Минимум 6 символов' }
-              })}
-              placeholder="Оставьте пустым, если не меняете пароль"
-            />
-            {errors.password && <span className="error">{errors.password.message}</span>}
-          </div>
+          <TextField
+            className="form-input"
+            fullWidth
+            label="Логин"
+            name="username"
+            value={formData.username}
+            onChange={handleChange}
+          />
 
-          {password && (
-            <div className="form-group">
-              <label>Подтвердите новый пароль:</label>
-              <input
-                type="password"
-                {...register('confirmPassword', { 
-                  validate: value => value === password || 'Пароли не совпадают'
-                })}
-              />
-              {errors.confirmPassword && <span className="error">{errors.confirmPassword.message}</span>}
-            </div>
-          )}
+          <TextField
+            className="form-input"
+            fullWidth
+            label="Email"
+            name="email"
+            type="email"
+            value={formData.email}
+            onChange={handleChange}
+          />
 
-          <div className="form-actions">
-            <button 
-              type="submit" 
-              disabled={loading}
-              className="submit-btn"
-            >
-              {loading ? 'Сохранение...' : 'Сохранить'}
-            </button>
-            <button 
-              type="button" 
+          <TextField
+            className="form-input"
+            fullWidth
+            type="password"
+            label="Новый пароль"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            placeholder="Оставьте пустым, если не меняется"
+          />
+
+          <Box sx={{ display: 'flex', gap: 2, mt: 3 }}>
+            <Button 
+              className="btn-secondary"
+              fullWidth
               onClick={onClose}
-              className="cancel-btn"
+              disabled={loading}
             >
               Отмена
-            </button>
-          </div>
+            </Button>
+            <Button 
+              className="btn-primary"
+              fullWidth
+              type="submit"
+              disabled={loading}
+            >
+              {loading ? 'Сохранение...' : 'Сохранить'}
+            </Button>
+          </Box>
         </form>
-      </div>
+      </Paper>
     </div>
   );
 };

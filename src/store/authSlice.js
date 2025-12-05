@@ -53,7 +53,8 @@ const initialState = {
   user: JSON.parse(localStorage.getItem('user')) || null,
   users: [], // Начинаем с пустого массива, загрузим с сервера
   loading: false,
-  error: null
+  error: null,
+  darkMode: localStorage.getItem('darkMode') === 'true',
 };
 
 const authSlice = createSlice({
@@ -84,6 +85,10 @@ const authSlice = createSlice({
         }
         localStorage.setItem('user', JSON.stringify(state.user));
       }
+    },
+    toggleTheme: (state) => {
+      state.darkMode = !state.darkMode;
+      localStorage.setItem('darkMode', state.darkMode.toString());
     },
     clearError: (state) => {
       state.error = null;
@@ -136,5 +141,5 @@ const authSlice = createSlice({
   }
 });
 
-export const { login, logout, register, updateAvatar, clearError } = authSlice.actions;
+export const { login, logout, register, updateAvatar, toggleTheme, clearError } = authSlice.actions;
 export default authSlice.reducer;

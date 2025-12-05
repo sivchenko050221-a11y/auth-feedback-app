@@ -2,6 +2,14 @@ import React, { useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginUser, clearError } from '../../store/authSlice';
+import {
+  Paper,
+  Box,
+  Typography,
+  TextField,
+  Button,
+  Alert
+} from '@mui/material';
 
 const LoginForm = ({ switchToRegister }) => {
   const dispatch = useDispatch();
@@ -20,58 +28,77 @@ const LoginForm = ({ switchToRegister }) => {
 
   React.useEffect(() => {
     if (error) {
-      alert(error);
       dispatch(clearError());
     }
   }, [error, dispatch]);
 
   return (
-    <div className="auth-form">
-      <h2>Авторизация</h2>
+    <Paper className="auth-form">
+      <Box className="text-center mb-2">
+        <Typography className="auth-title">
+          Авторизация
+        </Typography>
+        <Typography className="auth-subtitle">
+          Войдите в свой аккаунт
+        </Typography>
+      </Box>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="form-group">
-          <label>Логин или Email:</label>
-          <input
-            {...register('login', { 
-              required: 'Введите логин или email'
-            })}
-            placeholder="Введите ваш логин или email"
-            disabled={loading}
-          />
-          {errors.login && <span className="error">{errors.login.message}</span>}
-        </div>
+        <TextField
+          className="form-input"
+          fullWidth
+          label="Логин или Email"
+          {...register('login', { 
+            required: 'Введите логин или email'
+          })}
+          placeholder="Введите ваш логин или email"
+          disabled={loading}
+          error={!!errors.login}
+          helperText={errors.login?.message}
+        />
 
-        <div className="form-group">
-          <label>Пароль:</label>
-          <input
-            type="password"
-            {...register('password', { 
-              required: 'Пароль обязателен',
-              minLength: { value: 6, message: 'Минимум 6 символов' }
-            })}
-            placeholder="Введите ваш пароль"
-            disabled={loading}
-          />
-          {errors.password && <span className="error">{errors.password.message}</span>}
-        </div>
+        <TextField
+          className="form-input"
+          fullWidth
+          type="password"
+          label="Пароль"
+          {...register('password', { 
+            required: 'Пароль обязателен',
+            minLength: { value: 6, message: 'Минимум 6 символов' }
+          })}
+          placeholder="Введите ваш пароль"
+          disabled={loading}
+          error={!!errors.password}
+          helperText={errors.password?.message}
+        />
 
-        <button 
+        <Button 
+          className="btn-primary"
+          fullWidth
           type="submit" 
           disabled={loading}
-          className="submit-btn"
         >
           {loading ? 'Вход...' : 'Войти'}
-        </button>
-        <button 
+        </Button>
+        
+        <Button 
+          className="btn-secondary"
+          fullWidth
           type="button" 
           onClick={switchToRegister} 
-          className="switch-btn"
           disabled={loading}
+          sx={{ mt: 1 }}
         >
           Нет аккаунта? Зарегистрироваться
-        </button>
+        </Button>
       </form>
-    </div>
+    </Paper>
   );
 };
 
